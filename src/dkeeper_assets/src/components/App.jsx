@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Header from "./Header";
 import Footer from "./Footer";
 import Note from "./Note";
@@ -11,11 +11,22 @@ function App() {
   function addNote(newNote) {
     setNotes(prevNotes => {
       dkeeper.createNote(newNote.title, newNote.content)
-      return [...prevNotes, newNote];
+      return [newNote, ...prevNotes];
     });
   }
 
+  useEffect(()=>{
+    showNote();
+  }, []);
+
+  async function showNote(){
+    const updatedNotes = await dkeeper.getNotes();
+    setNotes(updatedNotes);
+  };
+
   function deleteNote(id) {
+    dkeeper.removeNote(id);
+    
     setNotes(prevNotes => {
       return prevNotes.filter((noteItem, index) => {
         return index !== id;
